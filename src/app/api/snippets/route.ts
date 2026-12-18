@@ -25,13 +25,20 @@ export async function POST(request: Request) {
     const parsed = snippetSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Invalid snippet data.", details: parsed.error.flatten() }, { status: 400 });
 
+    // The connected Supabase database uses the legacy is_public boolean column,
+    // not the newer visibility text column used by the form.
+    const { visibility, ...snippetFields } = parsed.data;
     const { data, error } = await supabase.from("snippets").insert({
-      ...parsed.data,
+      ...snippetFields,
+      is_public: visibility === "public",
       slug: makeSlug(parsed.data.title),
       user_id: user.id
     }).select("id,slug").single();
 
-    if (error) return NextResponse.json({ error: "Could not save snippet." }, { status: 400 });
+    if (error) {
+      console.error("[snippets:POST] Supabase insert failed:", error.code, error.message);
+      return NextResponse.json({ error: "Could not save snippet.", code: error.code }, { status: 400 });
+    }
     return NextResponse.json({ snippet: data }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Server configuration error." }, { status: 500 });
