@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Code2, Compass, House, Plus, UserRound } from "lucide-react";
+import { Code2, Compass, House, Plus, UserRound, Info } from "lucide-react";
 
 const tabs = [
   { href: "/", label: "Home", icon: House },
   { href: "/explore", label: "Explore", icon: Compass },
   { href: "/create", label: "Create", icon: Plus, featured: true },
-  { href: "/profile", label: "Profile", icon: UserRound }
+  { href: "/profile", label: "Profile", icon: UserRound },
+  { href: "/about", label: "About", icon: Info }
 ];
 
-export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
+export function Navbar() {
   const pathname = usePathname();
 
   return (
@@ -24,10 +25,9 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
         <span className="dock-glow" aria-hidden="true" />
         {tabs.map(({ href, label, icon: Icon, featured }) => {
           const active = pathname === href || (href !== "/" && pathname.startsWith(href));
-          const locked = (href === "/create" || href === "/profile") && !signedIn;
           return (
-            <Link key={href} href={locked ? "/login" : href} className={`dock-tab ${active ? "active" : ""} ${featured ? "dock-create" : ""}`} aria-label={label}>
-              <span className="dock-icon"><Icon size={featured ? 23 : 19} strokeWidth={1.8} /></span>
+            <Link key={href} href={href} prefetch className={`dock-tab ${active ? "active" : ""} ${featured ? "dock-create" : ""}`} aria-label={label} aria-current={active ? "page" : undefined}>
+              <span className="dock-icon"><Icon size={featured ? 24 : 19} strokeWidth={1.8} /></span>
               <span>{label}</span>
             </Link>
           );
