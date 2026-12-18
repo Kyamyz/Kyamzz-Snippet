@@ -11,9 +11,16 @@ export function SignInButton({ compact = false }: { compact?: boolean }) {
     setLoading(true);
     try {
       const supabase = createClient();
+      // Keep local development on localhost, but always return production users
+      // to the canonical custom domain after GitHub authentication.
+      const redirectBase =
+        window.location.hostname === "localhost"
+          ? window.location.origin
+          : (process.env.NEXT_PUBLIC_SITE_URL || "https://kyamz.roxylabs.my.id").replace(/\/$/, "");
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "github",
-        options: { redirectTo: `${window.location.origin}/auth/callback` }
+        options: { redirectTo: `${redirectBase}/auth/callback` }
       });
       if (error) throw error;
     } catch (error) {
