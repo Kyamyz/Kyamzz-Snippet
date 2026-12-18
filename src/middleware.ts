@@ -23,6 +23,15 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
 
+  // Public pages (including snippet detail) do not need a separate auth
+  // network round-trip. Supabase RLS still checks the request cookies on
+  // the data query itself. Refresh/validate sessions only on private areas.
+  const pathname = request.nextUrl.pathname;
+  const requiresSession = ["/create", "/profile"].some((path) =>
+    pathname === path || pathname.startsWith(path + "/")
+  );
+  if (!requiresSession) return response;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
