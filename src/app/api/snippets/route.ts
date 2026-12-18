@@ -10,7 +10,7 @@ export async function POST(request:Request){
   if(authError||!user)return NextResponse.json({error:"Authentication required."},{status:401});
   const parsed=snippetSchema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:"Invalid snippet data.",details:parsed.error.flatten()},{status:400});
   const {visibility,preview_image_url,...fields}=parsed.data;
-  const {data,error}=await supabase.from("snippets").insert({...fields,preview_image_url:preview_image_url||null,is_public:visibility==="public",visibility,slug:makeSlug(parsed.data.title),user_id:user.id}).select("id,slug").single();
+  const {data,error}=await supabase.from("snippets").insert({...fields,preview_image_url:preview_image_url||null,is_public:visibility==="public",slug:makeSlug(parsed.data.title),user_id:user.id}).select("id,slug").single();
   if(error){console.error("[snippets:POST]",error.code,error.message);return NextResponse.json({error:"Could not save snippet.",code:error.code},{status:400});}
   return NextResponse.json({snippet:data},{status:201});
  }catch(error){console.error("[snippets:POST] unexpected",error);return NextResponse.json({error:"Server configuration error."},{status:500});}
