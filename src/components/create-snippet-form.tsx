@@ -25,6 +25,6 @@ export function CreateSnippetForm(){
   <label>Source code<textarea className="code-input" required maxLength={100000} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={form.code} onChange={e=>setForm({...form,code:e.target.value})} placeholder="// Paste your code here..." rows={15}/></label>
   <div className="form-grid"><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{["Development","Frontend","Backend","Database","DevOps","Tools","Other"].map(x=><option key={x}>{x}</option>)}</select></label><label>Visibility<select value={form.visibility} onChange={e=>setForm({...form,visibility:e.target.value})}><option value="public">Public — anyone can view</option><option value="private">Private — only you can view</option></select></label></div>
   {error&&<p className="form-error">{error}</p>}
-  <div className="form-actions"><span className="form-footnote">Code is rendered as escaped text and never executed.</span><button className="save-button" disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:<Save size={16}/ >}{busy?"Publishing...":"Publish snippet"}</button></div>
+  <div className="form-actions"><span className="form-footnote">Code is rendered as escaped text and never executed.</span><button className="save-button" disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:<Save size={16} />}{busy?"Publishing...":"Publish snippet"}</button></div>
  </form>;
 }
