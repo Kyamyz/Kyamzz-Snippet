@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Code2, Copy, Search, Sparkles, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, Search, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 type Snippet = { id: string; title: string; description: string | null; language: string; code: string; slug: string; created_at: string; profiles?: { username: string | null; avatar_url: string | null } | null };
