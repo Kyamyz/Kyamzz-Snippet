@@ -36,7 +36,6 @@ export function ReadmeContent({ markdown }: { markdown: string }) {
   let list: string[] = [];
   let code: string[] = [];
   let fenced = false;
-  let codeLanguage = "";
   const flushParagraph = () => {
     if (paragraph.length) { blocks.push(<p key={blocks.length}>{inline(paragraph.join(" "))}</p>); paragraph = []; }
   };
@@ -47,7 +46,7 @@ export function ReadmeContent({ markdown }: { markdown: string }) {
     if (line.trim().startsWith("```")) {
       flushParagraph(); flushList();
       if (fenced) blocks.push(<pre key={blocks.length} className="readme-fence"><code>{code.join("\n")}</code></pre>);
-      else codeLanguage = line.trim().slice(3).trim();
+      else { /* opening fence */ }
       fenced = !fenced; code = []; return;
     }
     if (fenced) { code.push(line); return; }
