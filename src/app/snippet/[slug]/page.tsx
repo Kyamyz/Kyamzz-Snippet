@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, LockKeyhole, FileCode2, Eye, Copy, Download, CalendarDays, UserRound } from "lucide-react";
+import { ArrowLeft, LockKeyhole, FileCode2, Eye, Copy, Download, CalendarDays } from "lucide-react";
 import { CopyCodeButton } from "@/components/copy-code-button";
 import { DownloadCodeButton } from "@/components/download-code-button";
 import { SyntaxCode } from "@/components/syntax-code";
@@ -13,13 +13,9 @@ export default async function SnippetPage({params}:{params:Promise<{slug:string}
  const {slug}=await params;const supabase=await createClient();
  const {data:snippet,error}=await supabase.from("snippets").select("*").eq("slug",slug).maybeSingle();
  if(error)console.error("[snippet:detail]",error.code,error.message);if(!snippet)notFound();
- const [{data:profile},{data:{user}}]=await Promise.all([
-  supabase.from("profiles").select("username,display_name,avatar_url").eq("id",snippet.user_id).maybeSingle(),
-  supabase.auth.getUser()
- ]);
+ const {data:profile}=await supabase.from("profiles").select("username,display_name,avatar_url").eq("id",snippet.user_id).maybeSingle();
  const isPublic=snippet.visibility==="public"||snippet.is_public===true;
- const canSeePrivate=user?.id===snippet.user_id;
- if(!isPublic&&!canSeePrivate)notFound();
+
  const extensions:Record<string,string>={javascript:"js",typescript:"ts",python:"py",html:"html",css:"css",json:"json",bash:"sh",sql:"sql",php:"php",java:"java",go:"go",rust:"rs",jsx:"jsx",tsx:"tsx",yaml:"yml",markdown:"md"};
  const extension=extensions[snippet.language.toLowerCase()]||"txt";
  const safeFilename=`${snippet.title.replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"")||"snippet"}.${extension}`;
